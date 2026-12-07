@@ -169,5 +169,30 @@ td b { color: var(--primary); }
 .link { color: var(--primary); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; font-size: 13px; font-weight: 600; font-family: inherit; }
 .link:hover { text-decoration: underline; }
 
+/* ---------- Result list (mirip daftar formasi web asli) ---------- */
+.results-list {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.result-list { list-style: none; margin: 0; padding: 0; }
+.result-item { border-bottom: 1px solid #eef2f7; padding: 10px 12px; }
+.result-item:last-child { border-bottom: 0; }
+.result-item:hover { background: #f1f5f9; }
+.result-item.bg-primary { background: var(--primary); color: #fff; }
+.result-item.bg-primary .muted { color: rgba(255, 255, 255, 0.85); }
+.result-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.result-item .fav { margin-left: auto; color: var(--warning); font-size: 16px; line-height: 1; padding: 0; background: none; border: 0; }
+.result-item .fav:hover { transform: scale(1.25); }
+.result-item.bg-primary .fav { color: #ffe9a8; }
+
+/* utility classes pendukung item hasil (seperti kelas Tailwind web asli) */
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.text-sm { font-size: 14px; line-height: 20px; }
+.cursor-pointer { cursor: pointer; }
+.transition-colors { transition: background-color 0.15s ease, color 0.15s ease; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 700px) { .topbar-inner { height: auto; padding: 8px 12px; } .nav { width: 100%; overflow-x: auto; } .row { flex-wrap: wrap; } }

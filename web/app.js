@@ -9,6 +9,7 @@ const state = {
   rows: [],
   filters: {},
   favorites: loadFavorites(),
+  selectedId: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -77,6 +78,12 @@ async function loadOptions() {
     fillDatalist('instansi', stats.instansi || []);
     fillDatalist('provinsi', stats.provinsi || []);
     fillDatalist('jenis', stats.jenis_formasi || []);
+    try {
+      const majors = await api({ action: 'majors' });
+      fillDatalist('jurusan', majors.majors || []);
+    } catch (_) {
+      /* Jurusan tetap memakai input bebas jika daftar tidak tersedia. */
+    }
     const info = meta.last_sync;
     if (info) {
       $('resultInfo').textContent =
@@ -108,22 +115,22 @@ async function runSearch(offset = 0) {
 }
 
 function renderResults() {
-  const tbody = $('results');
+  const container = $('results');
   if (!state.rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="muted">Tidak ada formasi yang cocok.</td></tr>';
+    container.innerHTML = '<li class="px-3 py-2 text-sm muted">Tidak ada formasi yang cocok.</li>';
   } else {
-    tbody.innerHTML = state.rows.map((row) => `
-      <tr>
-        <td><b>${esc(row.nama_jabatan)}</b><br><span class="muted">${esc(row.jabatan_kode || '')}</span></td>
-        <td>${esc(row.instansi)}<br><span class="muted">${esc(row.jenis_instansi || '')}</span></td>
-        <td>${esc(row.lokasi_formasi)}<br><span class="muted">${esc(row.provinsi || 'Wilayah tidak disebutkan')}</span></td>
-        <td>${esc(row.pendidikan_group || '-')}<br><span class="muted">${esc((row.qualification_description || '').slice(0, 70))}</span></td>
-        <td>${fmt(row.total_quota)}</td>
-        <td>
-          <button class="link detail" data-id="${esc(row.external_id)}">Detail</button>
-          <button class="link fav" data-id="${esc(row.external_id)}">${state.favorites[row.external_id] ? '★' : '☆'}</button>
-        </td>
-      </tr>`).join('');
+    container.innerHTML = state.rows.map((row) => `
+      <li class="px-3 py-2 text-sm cursor-pointer transition-colors result-item ${selectedId === row.external_id ? 'bg-primary text-white' : ''}" data-id="${esc(row.external_id)}">
+        <div class="result-item-head">
+          <div>
+            <b>${esc(row.nama_jabatan)}</b>
+            <span class="muted"> — ${esc(row.instansi)}</span>
+          </div>
+          <button class="fav link" data-id="${esc(row.external_id)}">${state.favorites[row.external_id] ? '★' : '☆'}</button>
+        </div>
+        <div>${esc(row.lokasi_formasi)}</div>
+        <div class="muted">Kebutuhan: ${fmt(row.total_quota)}</div>
+      </li>`).join('');
   }
   $('resultInfo').textContent = `Ditemukan ${fmt(state.total)} formasi`;
   const start = state.total ? state.offset + 1 : 0;
@@ -131,11 +138,6 @@ function renderResults() {
   $('pageInfo').textContent = `${fmt(start)}–${fmt(end)} dari ${fmt(state.total)}`;
   $('prevPage').disabled = state.offset === 0;
   $('nextPage').disabled = end >= state.total;
-
-  tbody.querySelectorAll('.detail').forEach((button) =>
-    button.addEventListener('click', () => openDetail(button.dataset.id)));
-  tbody.querySelectorAll('.fav').forEach((button) =>
-    button.addEventListener('click', () => toggleFavorite(button.dataset.id, rowById(button.dataset.id))));
 }
 
 function rowById(id) {
@@ -301,6 +303,17 @@ $('btnReset').addEventListener('click', () => {
 $('prevPage').addEventListener('click', () => runSearch(Math.max(0, state.offset - state.limit)));
 $('nextPage').addEventListener('click', () => runSearch(state.offset + state.limit));
 $('btnExport').addEventListener('click', exportCSV);
+$('results').addEventListener('click', (event) => {
+  const item = event.target.closest('.result-item');
+  if (!item) return;
+  const favButton = event.target.closest('.fav');
+  if (favButton) {
+    toggleFavorite(favButton.dataset.id, rowById(favButton.dataset.id));
+    return;
+  }
+  selectedId = item.dataset.id;
+  openDetail(item.dataset.id);
+});
 $('closeModal').addEventListener('click', () => $('modal').classList.add('hidden'));
 $('modal').addEventListener('click', (event) => {
   if (event.target === $('modal')) $('modal').classList.add('hidden');

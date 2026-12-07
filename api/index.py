@@ -254,6 +254,21 @@ def stats(cursor: psycopg.Cursor) -> dict:
     return result
 
 
+def majors(cursor: psycopg.Cursor) -> dict:
+    cursor.execute(
+        "SELECT DISTINCT education_level, jurusan FROM formation_educations "
+        "WHERE NOT is_wildcard ORDER BY education_level, jurusan"
+    )
+    rows = _rows(cursor)
+    return {
+        "majors": [
+            {"value": row.get("jurusan") or "", "label": row.get("jurusan") or ""}
+            for row in rows
+            if row.get("jurusan")
+        ]
+    }
+
+
 def meta(cursor: psycopg.Cursor) -> dict:
     cursor.execute(
         """
@@ -278,6 +293,8 @@ class handler(BaseHTTPRequestHandler):
                 with connection.cursor() as cursor:
                     if action == "stats":
                         payload = stats(cursor)
+                    elif action == "majors":
+                        payload = majors(cursor)
                     elif action == "detail":
                         payload = detail(cursor, query.get("id"))
                     elif action == "meta":

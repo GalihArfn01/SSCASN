@@ -54,7 +54,7 @@
       </div>
       <div class="filters">
         <label>Pendidikan<input id="pendidikan" list="opt-pendidikan" placeholder="Semua"></label>
-        <label>Jurusan<input id="jurusan" placeholder="mis. Sistem Informasi"></label>
+        <label>Jurusan<input id="jurusan" list="opt-jurusan" placeholder="mis. Sistem Informasi"></label>
         <label>Instansi<input id="instansi" list="opt-instansi" placeholder="Semua"></label>
         <label>Provinsi<input id="provinsi" list="opt-provinsi" placeholder="Semua"></label>
         <label>Jenis Formasi<input id="jenis" list="opt-jenis" placeholder="Semua"></label>
@@ -65,6 +65,7 @@
       <datalist id="opt-instansi"></datalist>
       <datalist id="opt-provinsi"></datalist>
       <datalist id="opt-jenis"></datalist>
+      <datalist id="opt-jurusan"></datalist>
     </section>
 
     <section class="panel">
@@ -74,16 +75,8 @@
           <button id="btnExport" class="ghost">Export CSV</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Jabatan</th><th>Instansi</th><th>Lokasi</th>
-              <th>Pendidikan</th><th>Kebutuhan</th><th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="results"></tbody>
-        </table>
+      <div class="results-list">
+        <ul id="results" class="result-list"></ul>
       </div>
       <div class="pager">
         <button id="prevPage" class="ghost">← Sebelumnya</button>
