@@ -3,20 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSCASN Search Engine</title>
+  <title>Daftar Formasi Calon Aparatur Sipil Negara - SSCASN BKN</title>
+  <meta name="description" content="Cari dan lihat daftar formasi Calon Aparatur Sipil Negara berdasarkan instansi, jabatan, dan kualifikasi pendidikan. Temukan formasi yang sesuai untuk Anda.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">SSCASN <span>Search Engine</span></div>
-    <nav>
-      <button class="nav active" data-view="search">Pencarian</button>
-      <button class="nav" data-view="stats">Statistik</button>
-      <button class="nav" data-view="favorites">Favorit <span id="favCount" class="badge">0</span></button>
-    </nav>
+    <div class="topbar-inner">
+      <a class="brand" href="/" data-view="search" aria-label="SSCASN Home">
+        <img src="/assets/sscasn.png" alt="Logo SSCASN" class="brand-logo">
+      </a>
+      <nav class="nav">
+        <a class="nav-link" data-view="search">Formasi</a>
+        <a class="nav-link" data-view="stats">Statistik</a>
+        <a class="nav-link" data-view="favorites">Favorit <span id="favCount" class="badge">0</span></a>
+      </nav>
+    </div>
   </header>
 
   <main id="view-search" class="view">
+    <section class="hero panel">
+      <div class="hero-logo" aria-hidden="true">
+        <svg width="212" height="62" viewBox="0 0 212 62" role="img" aria-label="Logo SSCASN">
+          <defs>
+            <linearGradient id="sscG1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E63176"></stop>
+              <stop offset="50%" stop-color="#a066d3"></stop>
+              <stop offset="100%" stop-color="#5BB8E8"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#5BB8E8" stroke-width="3" stroke-opacity="0.12"></rect>
+          <rect class="ssc-ring ssc-ring-1" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="url(#sscG1)" stroke-width="3" stroke-linecap="round" stroke-dasharray="147 344"></rect>
+          <rect class="ssc-ring ssc-ring-2" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#E63176" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5" stroke-dasharray="74 417"></rect>
+          <rect class="ssc-ring ssc-ring-3" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#5BB8E8" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.35" stroke-dasharray="39 452" stroke-dashoffset="246"></rect>
+        </svg>
+      </div>
+      <h1>Daftar Formasi Calon Aparatur Sipil Negara</h1>
+      <p class="hero-sub">Cari dan lihat daftar formasi Calon Aparatur Sipil Negara berdasarkan instansi, jabatan, dan kualifikasi pendidikan. Temukan formasi yang sesuai untuk Anda.</p>
+      <div class="hero-status" id="heroStatus">Memuat Data...</div>
+    </section>
+
     <section class="panel">
       <div class="row">
         <input id="q" type="search" placeholder="Cari jabatan, instansi, jurusan, lokasi...">

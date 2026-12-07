@@ -84,6 +84,7 @@ async function runSearch(offset = 0) {
   state.offset = offset;
   state.filters = currentFilters();
   $('resultInfo').textContent = 'Mencari...';
+  $('heroStatus').textContent = state.filters.q ? `Mencari: ${state.filters.q}` : 'Mencari...';
   try {
     const data = await api({
       action: 'search',
@@ -279,7 +280,10 @@ function setView(view) {
 }
 
 document.querySelectorAll('.nav').forEach((button) =>
-  button.addEventListener('click', () => setView(button.dataset.view)));
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    setView(button.dataset.view);
+  }));
 $('btnSearch').addEventListener('click', () => runSearch(0));
 $('q').addEventListener('keydown', (event) => { if (event.key === 'Enter') runSearch(0); });
 $('btnReset').addEventListener('click', () => {
