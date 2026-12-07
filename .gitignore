@@ -6,6 +6,9 @@
 # Metadata lokal Neon (berisi ID project/branch)
 .neon
 
+# Metadata lokal Vercel
+.vercel/
+
 # Node
 node_modules/
 .npm/
@@ -23,3 +26,6 @@ storage/processed/*.gz
 # Log
 *.log
 node_modules/
+
+.vercel
+.env*

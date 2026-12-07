@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
@@ -22,10 +23,34 @@ import psycopg
 DSN = os.getenv("DATABASE_URL")
 
 
+def _clean_dsn(dsn: str) -> str:
+    idx = dsn.lower().find("postgresql://")
+    if idx > 0:
+        return dsn[idx:]
+    return dsn
+
+
 def _connect() -> psycopg.Connection:
     if not DSN:
         raise RuntimeError("DATABASE_URL belum diset di Vercel")
-    return psycopg.connect(DSN)
+    dsn = _clean_dsn(DSN)
+    parsed = urllib.parse.urlparse(dsn)
+    kwargs: dict[str, object] = {}
+    if parsed.hostname:
+        kwargs["host"] = parsed.hostname
+    if parsed.port:
+        kwargs["port"] = parsed.port
+    kwargs["dbname"] = (parsed.path or "").lstrip("/") or "neondb"
+    if parsed.username:
+        kwargs["user"] = urllib.parse.unquote(parsed.username)
+    if parsed.password:
+        kwargs["password"] = urllib.parse.unquote(parsed.password)
+    kwargs["sslmode"] = "require"
+    params = {k: v for k, v in kwargs.items() if v is not None}
+    if not params.get("host"):
+        # Fallback: terus pakai DSN mentah.
+        return psycopg.connect(dsn)
+    return psycopg.connect(**params)
 
 
 def _rows(cursor: psycopg.Cursor) -> list[dict]:
@@ -261,6 +286,10 @@ class handler(BaseHTTPRequestHandler):
                         payload = search(cursor, query)
             self._respond(200, payload)
         except Exception as exc:  # pragma: no cover
+            import traceback
+
+            print("API_ERROR", action, "DSN_SET", bool(DSN), flush=True)
+            traceback.print_exc()
             self._respond(500, {"error": str(exc)})
 
     def _respond(self, status: int, payload: dict) -> None:
