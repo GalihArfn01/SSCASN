@@ -60,16 +60,23 @@ function fillSelect(id, items, labelFn = (x) => x.label, valueFn = (x) => x.labe
     `<option value="${esc(valueFn(item))}">${esc(labelFn(item))}</option>`).join('');
 }
 
+function fillDatalist(id, items, valueFn = (x) => x.label) {
+  const list = document.getElementById(`opt-${id}`);
+  if (!list) return;
+  list.innerHTML = items.map((item) =>
+    `<option value="${esc(valueFn(item))}"></option>`).join('');
+}
+
 async function loadOptions() {
   try {
     const [stats, meta] = await Promise.all([
       api({ action: 'stats' }),
       api({ action: 'meta' }),
     ]);
-    fillSelect('instansi', stats.instansi || []);
-    fillSelect('provinsi', stats.provinsi || []);
-    fillSelect('jenis', stats.jenis_formasi || []);
-    fillSelect('pendidikan', stats.pendidikan || []);
+    fillDatalist('pendidikan', stats.pendidikan || []);
+    fillDatalist('instansi', stats.instansi || []);
+    fillDatalist('provinsi', stats.provinsi || []);
+    fillDatalist('jenis', stats.jenis_formasi || []);
     const info = meta.last_sync;
     if (info) {
       $('resultInfo').textContent =

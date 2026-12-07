@@ -53,14 +53,18 @@
         <button id="btnReset" class="ghost">Reset</button>
       </div>
       <div class="filters">
-        <label>Pendidikan<select id="pendidikan"><option value="">Semua</option></select></label>
+        <label>Pendidikan<input id="pendidikan" list="opt-pendidikan" placeholder="Semua"></label>
         <label>Jurusan<input id="jurusan" placeholder="mis. Sistem Informasi"></label>
-        <label>Instansi<select id="instansi"><option value="">Semua</option></select></label>
-        <label>Provinsi<select id="provinsi"><option value="">Semua</option></select></label>
-        <label>Jenis Formasi<select id="jenis"><option value="">Semua</option></select></label>
+        <label>Instansi<input id="instansi" list="opt-instansi" placeholder="Semua"></label>
+        <label>Provinsi<input id="provinsi" list="opt-provinsi" placeholder="Semua"></label>
+        <label>Jenis Formasi<input id="jenis" list="opt-jenis" placeholder="Semua"></label>
         <label>Kuota Min<input id="minQuota" type="number" min="0" placeholder="0"></label>
         <label>Kuota Max<input id="maxQuota" type="number" min="0" placeholder="∞"></label>
       </div>
+      <datalist id="opt-pendidikan"></datalist>
+      <datalist id="opt-instansi"></datalist>
+      <datalist id="opt-provinsi"></datalist>
+      <datalist id="opt-jenis"></datalist>
     </section>
 
     <section class="panel">
