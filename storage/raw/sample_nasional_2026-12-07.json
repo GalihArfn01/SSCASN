@@ -1,0 +1,92 @@
+{
+  "source": "https://api-rekrutmen.bkn.go.id/portal/api/spf/01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+  "captured_at": "2026-12-07T15:16:07.221Z",
+  "sample": [
+    {
+      "id": "ffaf08bb-e5f8-4cf2-8efc-32be472d06da",
+      "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+      "nama_event": "Seleksi CASN Nasional 2026",
+      "rekrutmen_id": "2ebb3c23-e7db-11f1-961f-005056b4b9fa",
+      "instansi": "Kementerian Hukum",
+      "jenis_pengadaan": "CPNS",
+      "jenis_formasi": "UMUM",
+      "periode": 1,
+      "jabatan_kode": "JF0000334",
+      "nama_jabatan": "Analis Hukum Ahli Pertama",
+      "group_pendidikan": "S-1/Sarjana",
+      "nama_pendidikan": "S-1 HUKUM | S-1 ILMU HUKUM",
+      "lokasi_formasi": "Kementerian Hukum - Unit Utama",
+      "is_disabilitas": "0",
+      "jumlah": 32,
+      "usia_min": 18,
+      "usia_max": 35,
+      "jobdesc": null,
+      "penghasilan_min": 7380850,
+      "penghasilan_max": 9170350,
+      "is_butuh_str": null,
+      "persyaratan": [
+        {
+          "id": "ddcb18f4-e980-11f1-bd99-005056b4a4bf",
+          "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN ditandatangani oleh pelamar menggunakan tanda tangan basah atau tanda tangan elektronik, serta dibubuhi meterai tempel atau meterai elektronik (e-meterai) Rp. 10.000,-;",
+          "mandatory": 1,
+          "jenis_formasi_id": null,
+          "jenis_formasi_nama": null,
+          "jabatan_id": null,
+          "lokasi_formasi_id": null
+        },
+        {
+          "id": "ddc90429-e980-11f1-bd99-005056b4a4bf",
+          "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK) atau nilai bagi lulusan SMA/sederajat. Bagi pelamar lulusan perguruan tinggi dalam negeri, wajib melampirkan sertifikat atau tangkapan layar (screen capture) akreditasi perguruan tinggi dan/atau program studi pada saat tanggal kelulusan dari BAN-PT/PDDikti//LAM. Bagi pelamar lulusan perguruan tinggi luar negeri, wajib melampirkan surat penyetaraan ijazah dan konversi nilai IPK yang diterbitkan oleh kementerian yang membidangi pendidikan tinggi. Seluruh dokumen digabung dalam 1 (satu) dokumen (Scan berwarna).",
+          "mandatory": 1,
+          "jenis_formasi_id": null,
+          "jenis_formasi_nama": null,
+          "jabatan_id": null,
+          "lokasi_formasi_id": null
+        }
+      ]
+    },
+    {
+      "id": "733b3e56-cd28-4773-b3f4-cbb70375c4eb",
+      "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+      "nama_event": "Seleksi CASN Nasional 2026",
+      "rekrutmen_id": "2ebb3c23-e7db-11f1-961f-005056b4b9fa",
+      "instansi": "Kementerian Hukum",
+      "jenis_pengadaan": "CPNS",
+      "jenis_formasi": "UMUM",
+      "periode": 1,
+      "jabatan_kode": "JF0000333",
+      "nama_jabatan": "Penyuluh Hukum Ahli Pertama",
+      "group_pendidikan": "S-1/Sarjana",
+      "nama_pendidikan": "S-1 HUKUM | S-1 ILMU HUKUM",
+      "lokasi_formasi": "Kementerian Hukum - Unit Utama",
+      "is_disabilitas": "0",
+      "jumlah": 10,
+      "usia_min": 18,
+      "usia_max": 35,
+      "jobdesc": null,
+      "penghasilan_min": 7380850,
+      "penghasilan_max": 9170350,
+      "is_butuh_str": null,
+      "persyaratan": [
+        {
+          "id": "ddc90429-e980-11f1-bd99-005056b4a4bf",
+          "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK) atau nilai bagi lulusan SMA/sederajat. Bagi pelamar lulusan perguruan tinggi dalam negeri, wajib melampirkan sertifikat atau tangkapan layar (screen capture) akreditasi perguruan tinggi dan/atau program studi pada saat tanggal kelulusan dari BAN-PT/PDDikti//LAM. Bagi pelamar lulusan perguruan tinggi luar negeri, wajib melampirkan surat penyetaraan ijazah dan konversi nilai IPK yang diterbitkan oleh kementerian yang membidangi pendidikan tinggi. Seluruh dokumen digabung dalam 1 (satu) dokumen (Scan berwarna).",
+          "mandatory": 1,
+          "jenis_formasi_id": null,
+          "jenis_formasi_nama": null,
+          "jabatan_id": null,
+          "lokasi_formasi_id": null
+        },
+        {
+          "id": "ddcb18f4-e980-11f1-bd99-005056b4a4bf",
+          "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN ditandatangani oleh pelamar menggunakan tanda tangan basah atau tanda tangan elektronik, serta dibubuhi meterai tempel atau meterai elektronik (e-meterai) Rp. 10.000,-;",
+          "mandatory": 1,
+          "jenis_formasi_id": null,
+          "jenis_formasi_nama": null,
+          "jabatan_id": null,
+          "lokasi_formasi_id": null
+        }
+      ]
+    }
+  ]
+}

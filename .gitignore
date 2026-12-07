@@ -1,0 +1,25 @@
+# Kredensial (jangan pernah di-commit)
+.env
+.env.*
+!.env.example
+
+# Metadata lokal Neon (berisi ID project/branch)
+.neon
+
+# Node
+node_modules/
+.npm/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Data hasil scrape besar (disimpan di Neon, bukan di Git)
+storage/raw/*.gz
+storage/processed/*.gz
+
+# Log
+*.log
+node_modules/

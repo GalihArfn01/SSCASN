@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSCASN Search Engine</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SSCASN <span>Search Engine</span></div>
+    <nav>
+      <button class="nav active" data-view="search">Pencarian</button>
+      <button class="nav" data-view="stats">Statistik</button>
+      <button class="nav" data-view="favorites">Favorit <span id="favCount" class="badge">0</span></button>
+    </nav>
+  </header>
+
+  <main id="view-search" class="view">
+    <section class="panel">
+      <div class="row">
+        <input id="q" type="search" placeholder="Cari jabatan, instansi, jurusan, lokasi...">
+        <button id="btnSearch" class="primary">CARI</button>
+        <button id="btnReset" class="ghost">Reset</button>
+      </div>
+      <div class="filters">
+        <label>Pendidikan<select id="pendidikan"><option value="">Semua</option></select></label>
+        <label>Jurusan<input id="jurusan" placeholder="mis. Sistem Informasi"></label>
+        <label>Instansi<select id="instansi"><option value="">Semua</option></select></label>
+        <label>Provinsi<select id="provinsi"><option value="">Semua</option></select></label>
+        <label>Jenis Formasi<select id="jenis"><option value="">Semua</option></select></label>
+        <label>Kuota Min<input id="minQuota" type="number" min="0" placeholder="0"></label>
+        <label>Kuota Max<input id="maxQuota" type="number" min="0" placeholder="∞"></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div id="resultInfo">Menyiapkan data...</div>
+        <div>
+          <button id="btnExport" class="ghost">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jabatan</th><th>Instansi</th><th>Lokasi</th>
+              <th>Pendidikan</th><th>Kebutuhan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prevPage" class="ghost">← Sebelumnya</button>
+        <span id="pageInfo">-</span>
+        <button id="nextPage" class="ghost">Berikutnya →</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-stats" class="view hidden">
+    <section class="panel">
+      <h2>Statistik Formasi</h2>
+      <div id="summaryCards" class="cards"></div>
+      <div id="charts" class="charts"></div>
+    </section>
+  </main>
+
+  <main id="view-favorites" class="view hidden">
+    <section class="panel">
+      <h2>Formasi Favorit</h2>
+      <p class="muted">Favorit dan catatan disimpan di browser Anda (localStorage), tidak dikirim ke server.</p>
+      <div id="favoriteList"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button id="closeModal" class="close">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Data merupakan salinan dari <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">portal resmi SSCASN</a> dan perlu diverifikasi kembali di situs tersebut.
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

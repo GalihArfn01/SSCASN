@@ -1,0 +1,44 @@
+{
+  "status": "SUCCESS",
+  "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+  "nama_event": "Seleksi CASN Nasional 2026",
+  "started_at": "2026-12-07T15:21:52Z",
+  "finished_at": "2026-12-07T15:22:06Z",
+  "fetched": 28683,
+  "valid": 28683,
+  "invalid": 0,
+  "duplicates": 0,
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 28683,
+  "partial": false,
+  "dry_run": false,
+  "outputs": [
+    "D:\\SSCASN\\storage\\processed\\formations_01a1f6d0-b9de-7098-8ffc-ea929f5ad285_20261207T152152Z.json.gz",
+    "D:\\SSCASN\\storage\\processed\\manifest_nasional.json"
+  ],
+  "error": null,
+  "stats": {
+    "jenis_formasi": {
+      "UMUM": 27078,
+      "PUTRA/PUTRI PAPUA": 687,
+      "PENYANDANG DISABILITAS": 632,
+      "LULUSAN TERBAIK": 286
+    },
+    "jenis_instansi": {
+      "PUSAT": 28683
+    },
+    "pendidikan": {
+      "S1": 9334,
+      "S2": 8660,
+      "PROFESI": 6924,
+      "D3": 4570,
+      "D4": 3060,
+      "S3": 1843,
+      "SMA": 1517,
+      "SMK": 1488,
+      "SUBSPESIALIS": 1
+    },
+    "total_quota": 142954
+  }
+}

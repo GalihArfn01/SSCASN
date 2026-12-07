@@ -1,0 +1,45 @@
+name: Sinkronisasi Formasi SSCASN
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 18:00 WIB setiap hari
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependency
+        run: pip install -r scraper/requirements.txt
+
+      - name: Ambil data dari SSCASN
+        run: python -m scraper.spiders.national_spider --no-raw
+
+      - name: Import ke Neon Postgres
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/import_to_db.py
+
+      - name: Commit manifest dan log bila berubah
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storage/processed/manifest_nasional.json storage/logs
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan data."
+          else
+            git commit -m "chore: sinkronisasi formasi $(date -u +%Y-%m-%d)"
+            git push
+          fi
