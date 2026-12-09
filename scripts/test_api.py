@@ -47,6 +47,37 @@ with index._connect() as conn, conn.cursor() as cur:
         result = index.search(cur, {"nama_pendidikan": pendidikan, "limit": "1"})
         print("  ", pendidikan, "total:", result["total"])
 
+    print("\n-- multi jabatan (OR dalam satu filter) --")
+    jabatan_a, jabatan_b = options["jabatan"][0], options["jabatan"][1]
+    total_a = index.search(cur, {"jabatan": jabatan_a, "limit": "1"})["total"]
+    total_b = index.search(cur, {"jabatan": jabatan_b, "limit": "1"})["total"]
+    total_multi = index.search(cur, {"jabatan": [jabatan_a, jabatan_b], "limit": "1"})["total"]
+    print("  ", jabatan_a, "=", total_a)
+    print("  ", jabatan_b, "=", total_b)
+    print("   gabungan =", total_multi, "(maks", total_a + total_b, ")")
+
+    print("\n-- multi pendidikan --")
+    pendidikan_duo = options["pendidikan"][:2]
+    totals = [
+        index.search(cur, {"nama_pendidikan": value, "limit": "1"})["total"]
+        for value in pendidikan_duo
+    ]
+    total_multi = index.search(
+        cur, {"nama_pendidikan": pendidikan_duo, "limit": "1"}
+    )["total"]
+    print("  ", pendidikan_duo, "=", totals, "gabungan =", total_multi)
+
+    print("\n-- kombinasi multi jabatan + multi pendidikan --")
+    combined = index.search(
+        cur,
+        {
+            "jabatan": [jabatan_a, jabatan_b],
+            "nama_pendidikan": pendidikan_duo,
+            "limit": "2",
+        },
+    )
+    print("   total:", combined["total"], "rows:", len(combined["results"]))
+
     print("\n-- detail --")
     first = index.search(cur, {"limit": "1"})["results"][0]
     detail = index.detail(cur, first["external_id"])

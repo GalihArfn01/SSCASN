@@ -6,7 +6,7 @@ const RENDER_LIMIT = 300;
 
 const state = {
   view: 'search',
-  filters: { jabatan: '', lokasi: '', jenis: '', pendidikan: '' },
+  filters: { jabatan: [], lokasi: [], jenis: [], pendidikan: [] },
   options: { jabatan: [], lokasi: [], jenis: [], pendidikan: [] },
   rows: [],
   total: 0,
@@ -70,7 +70,10 @@ function saveFavorites() {
 }
 
 async function api(params) {
-  const response = await fetch(`${API}?${new URLSearchParams(params)}`);
+  const query = params instanceof URLSearchParams
+    ? params.toString()
+    : new URLSearchParams(params).toString();
+  const response = await fetch(`${API}?${query}`);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Gagal menghubungi server');
   return data;
@@ -94,6 +97,8 @@ const ICONS = {
   'loader-circle': '<path d="M21 12a9 9 0 1 1-6.219-8.56"></path>',
   'chevron-left': '<path d="m15 18-6-6 6-6"></path>',
   search: '<path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle>',
+  check: '<path d="M20 6 9 17l-5-5"></path>',
+  x: '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
 };
 
 function icon(name, cls = '', size = 24) {
@@ -159,12 +164,26 @@ function setupComboboxes() {
     const input = $(def.id);
     if (!input) return;
     const root = input.closest('[data-combobox]');
+    const field = root.querySelector('.combobox-field');
+    const chips = root.querySelector('.combobox-chips');
     const list = root.querySelector('.combobox-list');
     const chevron = root.querySelector('.combobox-chevron');
     const clear = root.querySelector('.combobox-clear');
-    const combo = { ...def, root, input, list, chevron, clear, matches: [], highlight: -1, open: false, selectedLabel: '' };
+    const placeholder = input.getAttribute('placeholder') || '';
+    const combo = {
+      ...def, root, field, chips, input, list, chevron, clear, placeholder,
+      matches: [], highlight: -1, open: false,
+    };
     combos.push(combo);
 
+    field.addEventListener('mousedown', (event) => {
+      if (event.target.closest('.combo-chip-remove')) return;
+      if (event.target !== input) {
+        event.preventDefault();
+        input.focus();
+      }
+      openCombo(combo);
+    });
     input.addEventListener('focus', () => openCombo(combo));
     input.addEventListener('click', () => openCombo(combo));
     input.addEventListener('input', () => {
@@ -178,6 +197,14 @@ function setupComboboxes() {
       event.preventDefault();
       event.stopPropagation();
       clearCombo(combo);
+    });
+
+    chips.addEventListener('mousedown', (event) => {
+      const remove = event.target.closest('.combo-chip-remove');
+      if (!remove) return;
+      event.preventDefault();
+      event.stopPropagation();
+      removeValue(combo, remove.dataset.value);
     });
 
     list.addEventListener('mousedown', (event) => {
@@ -196,15 +223,19 @@ function setupComboboxes() {
 
   document.addEventListener('mousedown', (event) => {
     combos.forEach((combo) => {
-      if (combo.open && !combo.root.contains(event.target)) closeCombo(combo, true);
+      if (combo.open && !combo.root.contains(event.target)) closeCombo(combo);
     });
-  });
+  }, true);
+}
+
+function selectedValues(combo) {
+  return state.filters[combo.key];
 }
 
 function openCombo(combo) {
   if (combo.open) return;
   combos.forEach((other) => {
-    if (other !== combo && other.open) closeCombo(other, true);
+    if (other !== combo && other.open) closeCombo(other);
   });
   combo.open = true;
   renderCombo(combo, '');
@@ -217,9 +248,22 @@ function showList(combo, visible) {
 }
 
 function syncComboIcons(combo) {
-  const selected = !!state.filters[combo.key];
-  combo.clear.classList.toggle('hidden', !selected);
-  combo.chevron.classList.toggle('hidden', selected);
+  const has = selectedValues(combo).length > 0;
+  combo.clear.classList.toggle('hidden', !has);
+  combo.chevron.classList.toggle('hidden', has);
+  combo.input.setAttribute('placeholder', has ? '' : combo.placeholder);
+}
+
+function updateChips(combo) {
+  const values = selectedValues(combo);
+  combo.chips.innerHTML = values.map((value) => `
+    <span class="combo-chip" title="${esc(value)}">
+      <span class="combo-chip-label">${esc(value)}</span>
+      <button type="button" class="combo-chip-remove" data-value="${esc(value)}" aria-label="Hapus ${esc(value)}">
+        ${icon('x', '', 11)}
+      </button>
+    </span>`).join('');
+  syncComboIcons(combo);
 }
 
 function renderCombo(combo, query) {
@@ -228,6 +272,7 @@ function renderCombo(combo, query) {
   const matches = q ? options.filter((value) => value.toLowerCase().includes(q)) : options;
   combo.matches = matches;
   combo.highlight = -1;
+  const selected = new Set(selectedValues(combo));
 
   if (!options.length) {
     combo.list.innerHTML = '<li class="px-3 py-2 text-sm text-gray-400">Memuat opsi...</li>';
@@ -239,8 +284,16 @@ function renderCombo(combo, query) {
   }
 
   const shown = matches.slice(0, RENDER_LIMIT);
-  let html = shown.map((value, index) =>
-    `<li data-index="${index}" class="px-3 py-2 text-sm cursor-pointer transition-colors text-gray-700 hover:bg-primary/10 hover:text-primary">${esc(value)}</li>`).join('');
+  let html = shown.map((value, index) => {
+    const isSelected = selected.has(value);
+    const classes = isSelected
+      ? 'bg-primary/5 text-primary font-medium'
+      : 'text-gray-700';
+    return `<li data-index="${index}" data-selected="${isSelected ? '1' : '0'}" title="${esc(value)}" class="flex items-center justify-between gap-2 px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-primary/10 hover:text-primary ${classes}">
+      <span class="combo-option-label">${esc(value)}</span>
+      ${isSelected ? icon('check', 'shrink-0', 14) : ''}
+    </li>`;
+  }).join('');
   if (matches.length > RENDER_LIMIT) {
     html += `<li class="px-3 py-2 text-xs text-gray-400">${fmt(matches.length - RENDER_LIMIT)} opsi lainnya, ketik untuk mempersempit…</li>`;
   }
@@ -253,16 +306,28 @@ function setHighlight(combo, index, scroll) {
   const total = items.length;
   combo.highlight = ((index % total) + total) % total;
   items.forEach((item, i) => {
-    item.classList.toggle('bg-primary', i === combo.highlight);
-    item.classList.toggle('text-white', i === combo.highlight);
-    item.classList.toggle('text-gray-700', i !== combo.highlight);
+    const isHighlighted = i === combo.highlight;
+    const isSelected = item.dataset.selected === '1';
+    item.classList.toggle('bg-primary', isHighlighted);
+    item.classList.toggle('text-white', isHighlighted);
+    item.classList.toggle('bg-primary/5', !isHighlighted && isSelected);
+    item.classList.toggle('text-primary', !isHighlighted && isSelected);
+    item.classList.toggle('text-gray-700', !isHighlighted && !isSelected);
   });
   if (scroll) items[combo.highlight].scrollIntoView({ block: 'nearest' });
 }
 
 function onComboKey(combo, event) {
   if (event.key === 'Escape') {
-    closeCombo(combo, true);
+    closeCombo(combo);
+    return;
+  }
+  if (event.key === 'Backspace' && !combo.input.value) {
+    const values = selectedValues(combo);
+    if (values.length) {
+      event.preventDefault();
+      removeValue(combo, values[values.length - 1]);
+    }
     return;
   }
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -284,45 +349,60 @@ function onComboKey(combo, event) {
 function chooseCombo(combo, index) {
   const label = combo.matches[index];
   if (label === undefined) return;
-  state.filters[combo.key] = label;
-  combo.input.value = label;
-  combo.selectedLabel = label;
-  combo.open = false;
-  showList(combo, false);
-  syncComboIcons(combo);
+  const values = selectedValues(combo);
+  const position = values.indexOf(label);
+  if (position >= 0) values.splice(position, 1);
+  else values.push(label);
+
+  const scrollTop = combo.list.scrollTop;
+  combo.input.value = '';
+  updateChips(combo);
+  renderCombo(combo, '');
+  combo.list.scrollTop = scrollTop;
+  showList(combo, true);
+  scheduleSearch();
+}
+
+function removeValue(combo, label) {
+  const values = selectedValues(combo);
+  const position = values.indexOf(label);
+  if (position < 0) return;
+  values.splice(position, 1);
+  updateChips(combo);
+  renderCombo(combo, combo.input.value.trim());
   scheduleSearch();
 }
 
 function clearCombo(combo) {
-  state.filters[combo.key] = '';
+  state.filters[combo.key] = [];
   combo.input.value = '';
-  combo.selectedLabel = '';
+  updateChips(combo);
   combo.open = false;
   showList(combo, false);
   syncComboIcons(combo);
   scheduleSearch();
 }
 
-function closeCombo(combo, restoreText) {
+function closeCombo(combo) {
   combo.open = false;
+  combo.input.value = '';
   showList(combo, false);
-  if (restoreText) combo.input.value = combo.selectedLabel || '';
   syncComboIcons(combo);
 }
 
 function resetCombos() {
   combos.forEach((combo) => {
-    state.filters[combo.key] = '';
+    state.filters[combo.key] = [];
     combo.input.value = '';
-    combo.selectedLabel = '';
     combo.open = false;
+    updateChips(combo);
     showList(combo, false);
     syncComboIcons(combo);
   });
 }
 
 function activeFilterCount() {
-  return Object.values(state.filters).filter(Boolean).length;
+  return Object.values(state.filters).reduce((sum, values) => sum + values.length, 0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -350,11 +430,19 @@ async function runSearch(reset = true) {
     addLoader();
   }
 
-  const params = { action: 'search', limit: PAGE_SIZE, offset };
-  if (state.filters.jabatan) params.jabatan = state.filters.jabatan;
-  if (state.filters.lokasi) params.lokasi = state.filters.lokasi;
-  if (state.filters.jenis) params.jenis_formasi = state.filters.jenis;
-  if (state.filters.pendidikan) params.nama_pendidikan = state.filters.pendidikan;
+  const params = new URLSearchParams({
+    action: 'search',
+    limit: String(PAGE_SIZE),
+    offset: String(offset),
+  });
+  [
+    ['jabatan', 'jabatan'],
+    ['lokasi', 'lokasi'],
+    ['jenis', 'jenis_formasi'],
+    ['pendidikan', 'nama_pendidikan'],
+  ].forEach(([key, param]) => {
+    state.filters[key].forEach((value) => params.append(param, value));
+  });
 
   try {
     const data = await api(params);

@@ -65,19 +65,38 @@ def _one(cursor: psycopg.Cursor) -> dict | None:
     return rows[0] if rows else None
 
 
-def _as_int(value: str | None) -> int | None:
+def _as_int(value: object) -> int | None:
     try:
-        return int(value) if value not in (None, "") else None
-    except ValueError:
+        return int(value) if value not in (None, "") else None  # type: ignore[arg-type]
+    except (ValueError, TypeError):
         return None
 
 
-def search(cursor: psycopg.Cursor, query: dict[str, str]) -> dict:
+def _query_values(query: dict[str, object], key: str) -> list[str]:
+    """Ambil satu atau banyak nilai query (mis. ?jabatan=A&jabatan=B)."""
+    raw = query.get(key)
+    if raw is None:
+        return []
+    values = raw if isinstance(raw, (list, tuple)) else [raw]
+    return [
+        str(value).strip()
+        for value in values
+        if value is not None and str(value).strip()
+    ]
+
+
+def _query_text(query: dict[str, object], key: str) -> str:
+    values = _query_values(query, key)
+    return values[0] if values else ""
+
+
+def search(cursor: psycopg.Cursor, query: dict[str, object]) -> dict:
     conditions: list[str] = []
     params: list[object] = []
 
-    if query.get("q"):
-        term = re.sub(r"[^A-Za-z0-9 ]", " ", query["q"]).strip()
+    q = _query_text(query, "q")
+    if q:
+        term = re.sub(r"[^A-Za-z0-9 ]", " ", q).strip()
         if term:
             conditions.append(
                 "(f.search_tsv @@ plainto_tsquery('simple', %s) "
@@ -85,54 +104,62 @@ def search(cursor: psycopg.Cursor, query: dict[str, str]) -> dict:
             )
             params.extend([term, f"%{term}%"])
 
-    if query.get("pendidikan"):
+    pendidikan = _query_values(query, "pendidikan")
+    if pendidikan:
         conditions.append(
             "EXISTS (SELECT 1 FROM formation_educations e "
-            "WHERE e.formation_id = f.external_id AND e.education_level = %s)"
+            "WHERE e.formation_id = f.external_id "
+            "AND e.education_level = ANY(%s))"
         )
-        params.append(query["pendidikan"])
+        params.append(pendidikan)
 
-    if query.get("jurusan"):
+    jurusan = _query_text(query, "jurusan")
+    if jurusan:
         conditions.append(
             "EXISTS (SELECT 1 FROM formation_educations e "
             "WHERE e.formation_id = f.external_id "
             "AND (e.major_normalized ILIKE %s OR e.is_wildcard))"
         )
-        params.append(f"%{query['jurusan']}%")
+        params.append(f"%{jurusan}%")
 
-    if query.get("instansi"):
-        conditions.append("i.nama = %s")
-        params.append(query["instansi"])
+    instansi = _query_values(query, "instansi")
+    if instansi:
+        conditions.append("i.nama = ANY(%s)")
+        params.append(instansi)
 
-    if query.get("jabatan"):
-        conditions.append("trim(p.nama) = %s")
-        params.append(query["jabatan"])
+    jabatan = _query_values(query, "jabatan")
+    if jabatan:
+        conditions.append("trim(p.nama) = ANY(%s)")
+        params.append(jabatan)
 
-    if query.get("lokasi"):
-        conditions.append("trim(f.lokasi_formasi) = %s")
-        params.append(query["lokasi"])
+    lokasi = _query_values(query, "lokasi")
+    if lokasi:
+        conditions.append("trim(f.lokasi_formasi) = ANY(%s)")
+        params.append(lokasi)
 
-    if query.get("nama_pendidikan"):
+    nama_pendidikan = _query_values(query, "nama_pendidikan")
+    if nama_pendidikan:
         conditions.append(
             "EXISTS (SELECT 1 FROM unnest("
             "string_to_array(f.qualification_description, '|')) seg "
-            "WHERE upper(trim(seg)) = upper(%s))"
+            "WHERE upper(trim(seg)) = ANY(%s))"
         )
-        params.append(query["nama_pendidikan"])
+        params.append([value.upper() for value in nama_pendidikan])
 
-    if query.get("provinsi"):
+    provinsi = _query_values(query, "provinsi")
+    if provinsi:
         conditions.append(
             "EXISTS (SELECT 1 FROM formation_locations fl "
             "JOIN regions r ON r.kode = fl.region_code "
             "WHERE fl.formation_id = f.external_id "
-            "AND (r.kode = %s OR r.parent_code = %s))"
+            "AND (r.kode = ANY(%s) OR r.parent_code = ANY(%s)))"
         )
-        code = query["provinsi"]
-        params.extend([code, code])
+        params.extend([provinsi, provinsi])
 
-    if query.get("jenis_formasi"):
-        conditions.append("f.formation_type = %s")
-        params.append(query["jenis_formasi"])
+    jenis_formasi = _query_values(query, "jenis_formasi")
+    if jenis_formasi:
+        conditions.append("f.formation_type = ANY(%s)")
+        params.append(jenis_formasi)
 
     minimum = _as_int(query.get("min_quota"))
     maximum = _as_int(query.get("max_quota"))
@@ -357,8 +384,12 @@ def meta(cursor: psycopg.Cursor) -> dict:
 class handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
-        query = {key: values[0] for key, values in parse_qs(parsed.query).items()}
-        action = query.get("action", "search")
+        raw_query = parse_qs(parsed.query, keep_blank_values=False)
+        query: dict[str, object] = {
+            key: values if len(values) > 1 else values[0]
+            for key, values in raw_query.items()
+        }
+        action = _query_text(query, "action") or "search"
         try:
             with _connect() as connection:
                 with connection.cursor() as cursor:
@@ -369,7 +400,7 @@ class handler(BaseHTTPRequestHandler):
                     elif action == "majors":
                         payload = majors(cursor)
                     elif action == "detail":
-                        payload = detail(cursor, query.get("id"))
+                        payload = detail(cursor, _query_text(query, "id") or None)
                     elif action == "meta":
                         payload = meta(cursor)
                     else:

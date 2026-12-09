@@ -32,8 +32,12 @@ class DevHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         if parsed.path == "/api":
-            query = {key: values[0] for key, values in parse_qs(parsed.query).items()}
-            action = query.get("action", "search")
+            raw_query = parse_qs(parsed.query, keep_blank_values=False)
+            query: dict[str, object] = {
+                key: values if len(values) > 1 else values[0]
+                for key, values in raw_query.items()
+            }
+            action = index._query_text(query, "action") or "search"
             try:
                 with index._connect() as connection:
                     with connection.cursor() as cursor:
@@ -44,7 +48,7 @@ class DevHandler(SimpleHTTPRequestHandler):
                         elif action == "majors":
                             payload = index.majors(cursor)
                         elif action == "detail":
-                            payload = index.detail(cursor, query.get("id"))
+                            payload = index.detail(cursor, index._query_text(query, "id") or None)
                         elif action == "meta":
                             payload = index.meta(cursor)
                         else:

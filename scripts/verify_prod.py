@@ -36,7 +36,9 @@ def check_page(path):
 
 
 def check_api(params):
-    status, size, ms, payload = get("/api?" + urllib.parse.urlencode(params), expect_json=True)
+    status, size, ms, payload = get(
+        "/api?" + urllib.parse.urlencode(params, doseq=True), expect_json=True
+    )
     extra = ""
     if payload is not None:
         if "total" in payload:
@@ -52,7 +54,7 @@ def check_api(params):
             extra = f"{payload['nama_jabatan'][:40]} | event={payload.get('nama_event')}"
         elif "error" in payload:
             extra = f"ERROR {payload['error']}"
-    print(f"{status}  {size:>9} bytes  {ms:>5} ms  {urllib.parse.urlencode(params)}  {extra}")
+    print(f"{status}  {size:>9} bytes  {ms:>5} ms  {urllib.parse.urlencode(params, doseq=True)}  {extra}")
     return payload
 
 
@@ -83,5 +85,26 @@ check_api(
     }
 )
 check_api({"action": "search", "jenis_formasi": "LULUSAN TERBAIK", "limit": "1"})
+check_api(
+    {
+        "action": "search",
+        "jabatan": ["ANALIS PERKARA PERADILAN", "Administrator Kesehatan Ahli Pertama"],
+        "limit": "1",
+    }
+)
+check_api(
+    {
+        "action": "search",
+        "nama_pendidikan": ["S-1 HUKUM", "S-1 HUKUM ADMINISTRASI"],
+        "limit": "1",
+    }
+)
+check_api(
+    {
+        "action": "search",
+        "jenis_formasi": ["LULUSAN TERBAIK", "PENYANDANG DISABILITAS"],
+        "limit": "1",
+    }
+)
 check_api({"action": "stats"})
 check_api({"action": "detail", "id": "54823482-b7f9-4281-b18b-31fce9dfc2b1"})
