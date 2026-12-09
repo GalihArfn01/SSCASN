@@ -4,6 +4,8 @@ Routes (semua lewat query parameter `action`):
   /api?action=search&q=...&pendidikan=S1&provinsi=32&limit=50&offset=0
   /api?action=detail&id=<external_id>
   /api?action=stats
+  /api?action=filters
+  /api?action=suggest&field=lokasi&q=...
   /api?action=meta
 
 Environment: DATABASE_URL (connection string Neon, sebaiknya yang -pooler).
@@ -102,6 +104,22 @@ def search(cursor: psycopg.Cursor, query: dict[str, str]) -> dict:
         conditions.append("i.nama = %s")
         params.append(query["instansi"])
 
+    if query.get("jabatan"):
+        conditions.append("trim(p.nama) = %s")
+        params.append(query["jabatan"])
+
+    if query.get("lokasi"):
+        conditions.append("trim(f.lokasi_formasi) = %s")
+        params.append(query["lokasi"])
+
+    if query.get("nama_pendidikan"):
+        conditions.append(
+            "EXISTS (SELECT 1 FROM unnest("
+            "string_to_array(f.qualification_description, '|')) seg "
+            "WHERE upper(trim(seg)) = upper(%s))"
+        )
+        params.append(query["nama_pendidikan"])
+
     if query.get("provinsi"):
         conditions.append(
             "EXISTS (SELECT 1 FROM formation_locations fl "
@@ -137,16 +155,18 @@ def search(cursor: psycopg.Cursor, query: dict[str, str]) -> dict:
                    f.source_url, f.last_synced_at,
                    i.nama AS instansi, i.jenis_instansi,
                    p.nama AS nama_jabatan,
+                   ev.nama_event AS nama_event,
                    COUNT(*) OVER() AS total
             FROM formations f
             LEFT JOIN institutions i ON i.id = f.institution_id
             LEFT JOIN positions p ON p.id = f.position_id
+            LEFT JOIN events ev ON ev.event_id = f.event_id
             WHERE {where}
         )
         SELECT external_id, formation_name, formation_type, unit_name,
                lokasi_formasi, total_quota, qualification_description,
                pendidikan_group, source_url, last_synced_at,
-               instansi, jenis_instansi, nama_jabatan, total,
+               instansi, jenis_instansi, nama_jabatan, nama_event, total,
                (SELECT string_agg(DISTINCT r.nama, ', ')
                   FROM formation_locations fl
                   JOIN regions r ON r.kode = fl.region_code
@@ -176,10 +196,12 @@ def detail(cursor: psycopg.Cursor, identifier: str | None) -> dict:
                f.penghasilan_min, f.penghasilan_max, f.source_url,
                f.last_synced_at,
                i.nama AS instansi, i.jenis_instansi, p.nama AS nama_jabatan,
+               ev.nama_event AS nama_event,
                j.description AS jobdesc
         FROM formations f
         LEFT JOIN institutions i ON i.id = f.institution_id
         LEFT JOIN positions p ON p.id = f.position_id
+        LEFT JOIN events ev ON ev.event_id = f.event_id
         LEFT JOIN job_descriptions j ON j.sha256 = f.jobdesc_sha
         WHERE f.external_id = %s
         """,
@@ -269,6 +291,55 @@ def majors(cursor: psycopg.Cursor) -> dict:
     }
 
 
+def filters(cursor: psycopg.Cursor) -> dict:
+    """Opsi combobox filter, sama seperti data yang dipakai web SSCASN asli."""
+    result: dict[str, list[str]] = {}
+
+    cursor.execute(
+        """
+        SELECT DISTINCT trim(p.nama) AS label
+        FROM positions p
+        JOIN formations f ON f.position_id = p.id
+        WHERE p.nama IS NOT NULL AND trim(p.nama) <> ''
+        ORDER BY label
+        """
+    )
+    result["jabatan"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT DISTINCT trim(lokasi_formasi) AS label
+        FROM formations
+        WHERE lokasi_formasi IS NOT NULL AND trim(lokasi_formasi) <> ''
+        ORDER BY label
+        """
+    )
+    result["lokasi"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT DISTINCT formation_type AS label
+        FROM formations
+        WHERE formation_type IS NOT NULL AND formation_type <> ''
+        ORDER BY label
+        """
+    )
+    result["jenis_formasi"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT DISTINCT trim(seg) AS label
+        FROM formations,
+             unnest(string_to_array(qualification_description, '|')) seg
+        WHERE trim(seg) <> ''
+        ORDER BY label
+        """
+    )
+    result["pendidikan"] = [row["label"] for row in _rows(cursor)]
+
+    return result
+
+
 def meta(cursor: psycopg.Cursor) -> dict:
     cursor.execute(
         """
@@ -293,6 +364,8 @@ class handler(BaseHTTPRequestHandler):
                 with connection.cursor() as cursor:
                     if action == "stats":
                         payload = stats(cursor)
+                    elif action == "filters":
+                        payload = filters(cursor)
                     elif action == "majors":
                         payload = majors(cursor)
                     elif action == "detail":

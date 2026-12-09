@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daftar Formasi Calon Aparatur Sipil Negara - SSCASN BKN</title>
-  <meta name="description" content="Cari dan lihat daftar formasi Calon Aparatur Sipil Negara berdasarkan instansi, jabatan, dan kualifikasi pendidikan. Temukan formasi yang sesuai untuk Anda.">
+  <meta name="description" content="Cari dan lihat daftar formasi Calon Aparatur Sipil Negara berdasarkan jabatan, lokasi, jenis formasi, dan kualifikasi pendidikan. Temukan formasi yang sesuai untuk Anda.">
+  <link rel="icon" href="/assets/sscasn.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/sscasn-tailwind.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -17,90 +19,161 @@
         <img src="/assets/sscasn.png" alt="Logo SSCASN" class="brand-logo">
       </a>
       <nav class="nav">
-        <a class="nav-link" data-view="search">Formasi</a>
-        <a class="nav-link" data-view="stats">Statistik</a>
-        <a class="nav-link" data-view="favorites">Favorit <span id="favCount" class="badge">0</span></a>
+        <a class="nav-link active" href="#" data-view="search">Formasi</a>
+        <a class="nav-link" href="#" data-view="stats">Statistik</a>
+        <a class="nav-link" href="#" data-view="favorites">Favorit <span id="favCount" class="badge">0</span></a>
       </nav>
     </div>
   </header>
 
   <main id="view-search" class="view">
-    <section class="hero panel">
-      <div class="hero-logo" aria-hidden="true">
-        <svg width="212" height="62" viewBox="0 0 212 62" role="img" aria-label="Logo SSCASN">
-          <defs>
-            <linearGradient id="sscG1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#E63176"></stop>
-              <stop offset="50%" stop-color="#a066d3"></stop>
-              <stop offset="100%" stop-color="#5BB8E8"></stop>
-            </linearGradient>
-          </defs>
-          <rect x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#5BB8E8" stroke-width="3" stroke-opacity="0.12"></rect>
-          <rect class="ssc-ring ssc-ring-1" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="url(#sscG1)" stroke-width="3" stroke-linecap="round" stroke-dasharray="147 344"></rect>
-          <rect class="ssc-ring ssc-ring-2" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#E63176" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5" stroke-dasharray="74 417"></rect>
-          <rect class="ssc-ring ssc-ring-3" x="4.5" y="4.5" width="203" height="53" rx="12" ry="12" fill="none" stroke="#5BB8E8" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.35" stroke-dasharray="39 452" stroke-dashoffset="246"></rect>
-        </svg>
-      </div>
-      <h1>Daftar Formasi Calon Aparatur Sipil Negara</h1>
-      <p class="hero-sub">Cari dan lihat daftar formasi Calon Aparatur Sipil Negara berdasarkan instansi, jabatan, dan kualifikasi pendidikan. Temukan formasi yang sesuai untuk Anda.</p>
-      <div class="hero-status" id="heroStatus">Memuat Data...</div>
-    </section>
-
-    <section class="panel">
-      <div class="row">
-        <input id="q" type="search" placeholder="Cari jabatan, instansi, jurusan, lokasi...">
-        <button id="btnSearch" class="primary">CARI</button>
-        <button id="btnReset" class="ghost">Reset</button>
-      </div>
-      <div class="filters">
-        <label>Pendidikan<input id="pendidikan" list="opt-pendidikan" placeholder="Semua"></label>
-        <label>Jurusan<input id="jurusan" list="opt-jurusan" placeholder="mis. Sistem Informasi"></label>
-        <label>Instansi<input id="instansi" list="opt-instansi" placeholder="Semua"></label>
-        <label>Provinsi<input id="provinsi" list="opt-provinsi" placeholder="Semua"></label>
-        <label>Jenis Formasi<input id="jenis" list="opt-jenis" placeholder="Semua"></label>
-        <label>Kuota Min<input id="minQuota" type="number" min="0" placeholder="0"></label>
-        <label>Kuota Max<input id="maxQuota" type="number" min="0" placeholder="∞"></label>
-      </div>
-      <datalist id="opt-pendidikan"></datalist>
-      <datalist id="opt-instansi"></datalist>
-      <datalist id="opt-provinsi"></datalist>
-      <datalist id="opt-jenis"></datalist>
-      <datalist id="opt-jurusan"></datalist>
-    </section>
-
-    <section class="panel">
-      <div class="toolbar">
-        <div id="resultInfo">Menyiapkan data...</div>
-        <div>
-          <button id="btnExport" class="ghost">Export CSV</button>
+    <section class="py-32 bg-slate-50/50 min-h-screen">
+      <div class="container">
+        <div class="text-center mb-8">
+          <h1 class="text-2xl lg:text-3xl font-bold text-slate-800 tracking-wide">DAFTAR FORMASI</h1>
+          <div class="mx-auto mt-2 h-[6px] w-36 rounded-full bg-primary"></div>
         </div>
-      </div>
-      <div class="results-list">
-        <ul id="results" class="result-list"></ul>
-      </div>
-      <div class="pager">
-        <button id="prevPage" class="ghost">← Sebelumnya</button>
-        <span id="pageInfo">-</span>
-        <button id="nextPage" class="ghost">Berikutnya →</button>
+
+        <div class="mb-4 px-4">
+          <div class="mx-auto flex w-fit max-w-full items-center gap-2">
+            <div class="flex min-w-0 max-w-4xl flex-nowrap gap-0.5 overflow-x-auto rounded-full bg-slate-100 p-0.5 border border-slate-200 scroll-smooth [&amp;::-webkit-scrollbar]:hidden" style="scrollbar-width: none;">
+              <button type="button" aria-pressed="true" class="relative px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap text-white">
+                <span class="absolute inset-0 rounded-full bg-primary shadow-sm"></span>
+                <span class="relative z-10 flex items-center gap-1.5">Seleksi CASN Nasional 2026</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-primary/20 p-6 mb-6">
+          <div class="flex flex-wrap lg:flex-nowrap items-end gap-3">
+            <div class="w-full sm:flex-1">
+              <label for="filter-nama-jabatan" class="block text-xs font-semibold text-gray-500 mb-1.5">Nama Jabatan</label>
+              <div class="relative w-full" data-combobox="jabatan">
+                <div class="relative">
+                  <input id="filter-nama-jabatan" type="text" autocomplete="off" value="" placeholder="-- Pilih Nama Jabatan --" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 pl-3 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus pilihan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full sm:flex-1">
+              <label for="filter-lokasi-formasi" class="block text-xs font-semibold text-gray-500 mb-1.5">Lokasi Formasi</label>
+              <div class="relative w-full" data-combobox="lokasi">
+                <div class="relative">
+                  <input id="filter-lokasi-formasi" type="text" autocomplete="off" value="" placeholder="-- Pilih Lokasi Formasi --" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 pl-3 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus pilihan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full sm:flex-1">
+              <label for="filter-jenis-formasi" class="block text-xs font-semibold text-gray-500 mb-1.5">Jenis Formasi</label>
+              <div class="relative w-full" data-combobox="jenis">
+                <div class="relative">
+                  <input id="filter-jenis-formasi" type="text" autocomplete="off" value="" placeholder="-- Pilih Jenis Formasi --" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 pl-3 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus pilihan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full sm:flex-1">
+              <label for="filter-nama-pendidikan" class="block text-xs font-semibold text-gray-500 mb-1.5">Nama Pendidikan</label>
+              <div class="relative w-full" data-combobox="pendidikan">
+                <div class="relative">
+                  <input id="filter-nama-pendidikan" type="text" autocomplete="off" value="" placeholder="-- Pilih Nama Pendidikan --" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 pl-3 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus pilihan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="flex gap-2 shrink-0">
+              <button id="btnReset" type="button" class="px-4 py-2.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition whitespace-nowrap">Reset</button>
+              <button id="btnSearch" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-sm font-bold text-white hover:bg-opacity-90 hover:shadow-md transition-all whitespace-nowrap disabled:opacity-70">
+                <svg id="searchIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-4 h-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+                <svg id="searchSpinner" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-loader-circle w-4 h-4 animate-spin hidden" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                CARI
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="totalChip" class="inline-flex items-center rounded-full bg-primary/10 text-primary px-3 py-1 text-sm font-bold">Total 0 formasi</span>
+            <span id="filterSummary" class="text-sm text-slate-500">Memuat data...</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div id="resultList" class="lg:col-span-2 space-y-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-loader-circle w-10 h-10 text-primary mx-auto mb-2 animate-spin" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+              <p class="text-base font-semibold text-slate-700">Memuat daftar formasi...</p>
+              <p class="text-sm text-slate-400">Mohon tunggu sebentar.</p>
+            </div>
+          </div>
+
+          <div id="detailCol" class="hidden lg:block lg:col-span-3">
+            <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-2xl border-t border-slate-200 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&amp;::-webkit-scrollbar]:w-1.5 [&amp;::-webkit-scrollbar-thumb]:rounded-full [&amp;::-webkit-scrollbar-thumb]:bg-slate-300 [&amp;::-webkit-scrollbar-track]:bg-transparent">
+              <div id="detailPlaceholder" class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                <p class="text-base font-semibold text-slate-700">Pilih Formasi</p>
+                <p class="text-sm text-slate-400 mt-1">Klik salah satu formasi untuk melihat detail lengkap di sini.</p>
+              </div>
+              <div id="detailContent" class="hidden"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <main id="view-stats" class="view hidden">
-    <section class="panel">
-      <h2>Statistik Formasi</h2>
-      <div id="summaryCards" class="cards"></div>
-      <div id="charts" class="charts"></div>
+    <section class="view-pad">
+      <div class="panel">
+        <h2>Statistik Formasi</h2>
+        <div id="summaryCards" class="cards"></div>
+        <div id="charts" class="charts"></div>
+      </div>
     </section>
   </main>
 
   <main id="view-favorites" class="view hidden">
-    <section class="panel">
-      <h2>Formasi Favorit</h2>
-      <p class="muted">Favorit dan catatan disimpan di browser Anda (localStorage), tidak dikirim ke server.</p>
-      <div id="favoriteList"></div>
+    <section class="view-pad">
+      <div class="panel">
+        <h2>Formasi Favorit</h2>
+        <p class="muted">Favorit dan catatan disimpan di browser Anda (localStorage), tidak dikirim ke server.</p>
+        <div id="favoriteList"></div>
+      </div>
     </section>
   </main>
+
+  <div id="mobileDetail" class="fixed inset-0 z-[60] bg-slate-50 overflow-y-auto hidden lg:hidden">
+    <div class="sticky top-0 z-10 flex items-center gap-2 bg-white border-b border-slate-200 px-4 py-3">
+      <button id="btnBackMobile" type="button" class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Kembali
+      </button>
+    </div>
+    <div id="mobileDetailContent" class="p-4"></div>
+  </div>
 
   <div id="modal" class="modal hidden">
     <div class="modal-box">
