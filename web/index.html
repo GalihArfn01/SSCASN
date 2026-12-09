@@ -46,8 +46,13 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-primary/20 p-6 mb-6">
-          <div class="flex flex-wrap lg:flex-nowrap items-start gap-3">
-            <div class="w-full sm:flex-1">
+          <div class="filter-grid">
+            <div class="w-full">
+              <label for="filter-q" class="block text-xs font-semibold text-gray-500 mb-1.5">Kata Kunci</label>
+              <input id="filter-q" type="search" autocomplete="off" placeholder="Cari kata kunci bebas..." class="w-full border border-gray-200 bg-white rounded-lg py-2.5 px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+            </div>
+
+            <div class="w-full">
               <label for="filter-nama-jabatan" class="block text-xs font-semibold text-gray-500 mb-1.5">Nama Jabatan</label>
               <div class="relative w-full" data-combobox="jabatan">
                 <div class="combobox-field">
@@ -62,7 +67,22 @@
               </div>
             </div>
 
-            <div class="w-full sm:flex-1">
+            <div class="w-full">
+              <label for="filter-instansi" class="block text-xs font-semibold text-gray-500 mb-1.5">Instansi</label>
+              <div class="relative w-full" data-combobox="instansi">
+                <div class="combobox-field">
+                  <div class="combobox-chips"></div>
+                  <input id="filter-instansi" type="text" autocomplete="off" value="" placeholder="-- Pilih Instansi --" class="combobox-input">
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus semua pilihan" title="Hapus semua pilihan">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full">
               <label for="filter-lokasi-formasi" class="block text-xs font-semibold text-gray-500 mb-1.5">Lokasi Formasi</label>
               <div class="relative w-full" data-combobox="lokasi">
                 <div class="combobox-field">
@@ -77,7 +97,22 @@
               </div>
             </div>
 
-            <div class="w-full sm:flex-1">
+            <div class="w-full">
+              <label for="filter-provinsi" class="block text-xs font-semibold text-gray-500 mb-1.5">Provinsi</label>
+              <div class="relative w-full" data-combobox="provinsi">
+                <div class="combobox-field">
+                  <div class="combobox-chips"></div>
+                  <input id="filter-provinsi" type="text" autocomplete="off" value="" placeholder="-- Pilih Provinsi --" class="combobox-input">
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus semua pilihan" title="Hapus semua pilihan">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full">
               <label for="filter-jenis-formasi" class="block text-xs font-semibold text-gray-500 mb-1.5">Jenis Formasi</label>
               <div class="relative w-full" data-combobox="jenis">
                 <div class="combobox-field">
@@ -92,7 +127,22 @@
               </div>
             </div>
 
-            <div class="w-full sm:flex-1">
+            <div class="w-full">
+              <label for="filter-jenjang" class="block text-xs font-semibold text-gray-500 mb-1.5">Jenjang Pendidikan</label>
+              <div class="relative w-full" data-combobox="jenjang">
+                <div class="combobox-field">
+                  <div class="combobox-chips"></div>
+                  <input id="filter-jenjang" type="text" autocomplete="off" value="" placeholder="-- Pilih Jenjang Pendidikan --" class="combobox-input">
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="combobox-chevron lucide lucide-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition-transform duration-200" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                <button type="button" class="combobox-clear hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition" aria-label="Hapus semua pilihan" title="Hapus semua pilihan">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+                <ul class="combobox-list absolute z-50 w-full bg-white border border-gray-100 mt-1 max-h-56 overflow-y-auto rounded-lg shadow-lg hidden"></ul>
+              </div>
+            </div>
+
+            <div class="w-full">
               <label for="filter-nama-pendidikan" class="block text-xs font-semibold text-gray-500 mb-1.5">Nama Pendidikan</label>
               <div class="relative w-full" data-combobox="pendidikan">
                 <div class="combobox-field">
@@ -107,7 +157,24 @@
               </div>
             </div>
 
-            <div class="flex gap-2 shrink-0 self-end">
+            <div class="w-full filter-span-2">
+              <label for="filter-jurusan" class="block text-xs font-semibold text-gray-500 mb-1.5">Jurusan</label>
+              <input id="filter-jurusan" type="search" autocomplete="off" placeholder="Ketik nama jurusan..." class="w-full border border-gray-200 bg-white rounded-lg py-2.5 px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+            </div>
+
+            <div class="w-full filter-span-2">
+              <label for="filter-min-quota" class="block text-xs font-semibold text-gray-500 mb-1.5">Kebutuhan (orang)</label>
+              <div class="flex items-center gap-2">
+                <input id="filter-min-quota" type="number" min="0" inputmode="numeric" placeholder="Min" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+                <span class="text-gray-400">–</span>
+                <input id="filter-max-quota" type="number" min="0" inputmode="numeric" placeholder="Maks" class="w-full border border-gray-200 bg-white rounded-lg py-2.5 px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition">
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-actions">
+            <p class="text-xs text-slate-400">Tips: beberapa filter bisa dipilih lebih dari satu; kata kunci dan jurusan mencari teks bebas.</p>
+            <div class="flex gap-2 shrink-0">
               <button id="btnReset" type="button" class="px-4 py-2.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition whitespace-nowrap">Reset</button>
               <button id="btnSearch" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-sm font-bold text-white hover:bg-opacity-90 hover:shadow-md transition-all whitespace-nowrap disabled:opacity-70">
                 <svg id="searchIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-4 h-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
@@ -116,7 +183,6 @@
               </button>
             </div>
           </div>
-          <p class="mt-3 text-xs text-slate-400">Tips: kamu bisa memilih lebih dari satu opsi pada setiap filter.</p>
         </div>
 
         <div class="mb-4 space-y-2">

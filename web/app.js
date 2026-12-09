@@ -6,8 +6,9 @@ const RENDER_LIMIT = 300;
 
 const state = {
   view: 'search',
-  filters: { jabatan: [], lokasi: [], jenis: [], pendidikan: [] },
-  options: { jabatan: [], lokasi: [], jenis: [], pendidikan: [] },
+  filters: { jabatan: [], instansi: [], lokasi: [], provinsi: [], jenis: [], jenjang: [], pendidikan: [] },
+  options: { jabatan: [], instansi: [], lokasi: [], provinsi: [], jenis: [], jenjang: [], pendidikan: [] },
+  text: { q: '', jurusan: '', min_quota: '', max_quota: '' },
   rows: [],
   total: 0,
   totalAll: 0,
@@ -36,6 +37,20 @@ function esc(value) {
 
 function fmt(value) {
   return value === null || value === undefined ? '-' : Number(value).toLocaleString('id-ID');
+}
+
+function textValue(value) {
+  return value === null || value === undefined ? '' : String(value);
+}
+
+function optionValueOf(option) {
+  if (option && typeof option === 'object') return textValue(option.value);
+  return textValue(option);
+}
+
+function optionLabelOf(option) {
+  if (option && typeof option === 'object') return textValue(option.label ?? option.value);
+  return textValue(option);
 }
 
 function money(value) {
@@ -153,10 +168,13 @@ function logoSrc(instansi) {
 /* ------------------------------------------------------------------ */
 
 const COMBO_DEFS = [
-  { id: 'filter-nama-jabatan', key: 'jabatan' },
-  { id: 'filter-lokasi-formasi', key: 'lokasi' },
-  { id: 'filter-jenis-formasi', key: 'jenis' },
-  { id: 'filter-nama-pendidikan', key: 'pendidikan' },
+  { id: 'filter-nama-jabatan', key: 'jabatan', optionKey: 'jabatan', param: 'jabatan', placeholder: '-- Pilih Nama Jabatan --' },
+  { id: 'filter-instansi', key: 'instansi', optionKey: 'instansi', param: 'instansi', placeholder: '-- Pilih Instansi --' },
+  { id: 'filter-lokasi-formasi', key: 'lokasi', optionKey: 'lokasi', param: 'lokasi', placeholder: '-- Pilih Lokasi Formasi --' },
+  { id: 'filter-provinsi', key: 'provinsi', optionKey: 'provinsi', param: 'provinsi', placeholder: '-- Pilih Provinsi --' },
+  { id: 'filter-jenis-formasi', key: 'jenis', optionKey: 'jenis', param: 'jenis_formasi', placeholder: '-- Pilih Jenis Formasi --' },
+  { id: 'filter-jenjang', key: 'jenjang', optionKey: 'jenjang', param: 'pendidikan', placeholder: '-- Pilih Jenjang Pendidikan --' },
+  { id: 'filter-nama-pendidikan', key: 'pendidikan', optionKey: 'pendidikan', param: 'nama_pendidikan', placeholder: '-- Pilih Nama Pendidikan --' },
 ];
 
 function setupComboboxes() {
@@ -254,22 +272,36 @@ function syncComboIcons(combo) {
   combo.input.setAttribute('placeholder', has ? '' : combo.placeholder);
 }
 
+function labelFor(combo, value) {
+  const options = state.options[combo.optionKey] || [];
+  const found = options.find((option) => optionValueOf(option) === String(value));
+  return found ? optionLabelOf(found) : String(value);
+}
+
 function updateChips(combo) {
   const values = selectedValues(combo);
-  combo.chips.innerHTML = values.map((value) => `
-    <span class="combo-chip" title="${esc(value)}">
-      <span class="combo-chip-label">${esc(value)}</span>
-      <button type="button" class="combo-chip-remove" data-value="${esc(value)}" aria-label="Hapus ${esc(value)}">
+  combo.chips.innerHTML = values.map((value) => {
+    const label = labelFor(combo, value);
+    return `
+    <span class="combo-chip" title="${esc(label)}">
+      <span class="combo-chip-label">${esc(label)}</span>
+      <button type="button" class="combo-chip-remove" data-value="${esc(value)}" aria-label="Hapus ${esc(label)}">
         ${icon('x', '', 11)}
       </button>
-    </span>`).join('');
+    </span>`;
+  }).join('');
   syncComboIcons(combo);
 }
 
 function renderCombo(combo, query) {
-  const options = state.options[combo.key] || [];
+  const options = state.options[combo.optionKey] || [];
   const q = String(query || '').toLowerCase();
-  const matches = q ? options.filter((value) => value.toLowerCase().includes(q)) : options;
+  const matches = options.filter((option) => {
+    if (!q) return true;
+    const value = optionValueOf(option);
+    const label = optionLabelOf(option);
+    return value.toLowerCase().includes(q) || label.toLowerCase().includes(q);
+  });
   combo.matches = matches;
   combo.highlight = -1;
   const selected = new Set(selectedValues(combo));
@@ -284,13 +316,15 @@ function renderCombo(combo, query) {
   }
 
   const shown = matches.slice(0, RENDER_LIMIT);
-  let html = shown.map((value, index) => {
+  let html = shown.map((option, index) => {
+    const value = optionValueOf(option);
+    const label = optionLabelOf(option);
     const isSelected = selected.has(value);
     const classes = isSelected
       ? 'bg-primary/5 text-primary font-medium'
       : 'text-gray-700';
-    return `<li data-index="${index}" data-selected="${isSelected ? '1' : '0'}" title="${esc(value)}" class="flex items-center justify-between gap-2 px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-primary/10 hover:text-primary ${classes}">
-      <span class="combo-option-label">${esc(value)}</span>
+    return `<li data-index="${index}" data-value="${esc(value)}" data-selected="${isSelected ? '1' : '0'}" title="${esc(label)}" class="flex items-center justify-between gap-2 px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-primary/10 hover:text-primary ${classes}">
+      <span class="combo-option-label">${esc(label)}</span>
       ${isSelected ? icon('check', 'shrink-0', 14) : ''}
     </li>`;
   }).join('');
@@ -347,12 +381,13 @@ function onComboKey(combo, event) {
 }
 
 function chooseCombo(combo, index) {
-  const label = combo.matches[index];
-  if (label === undefined) return;
-  const values = selectedValues(combo);
-  const position = values.indexOf(label);
+  const option = combo.matches[index];
+  if (!option) return;
+  const value = optionValueOf(option);
+  const values = state.filters[combo.key];
+  const position = values.indexOf(value);
   if (position >= 0) values.splice(position, 1);
-  else values.push(label);
+  else values.push(value);
 
   const scrollTop = combo.list.scrollTop;
   combo.input.value = '';
@@ -363,9 +398,9 @@ function chooseCombo(combo, index) {
   scheduleSearch();
 }
 
-function removeValue(combo, label) {
-  const values = selectedValues(combo);
-  const position = values.indexOf(label);
+function removeValue(combo, value) {
+  const values = state.filters[combo.key];
+  const position = values.indexOf(String(value));
   if (position < 0) return;
   values.splice(position, 1);
   updateChips(combo);
@@ -401,8 +436,29 @@ function resetCombos() {
   });
 }
 
+function resetFilters() {
+  resetCombos();
+  ['filter-q', 'filter-jurusan', 'filter-min-quota', 'filter-max-quota'].forEach((id) => {
+    const element = $(id);
+    if (element) element.value = '';
+  });
+  state.text = { q: '', jurusan: '', min_quota: '', max_quota: '' };
+  runSearch(true);
+}
+
 function activeFilterCount() {
-  return Object.values(state.filters).reduce((sum, values) => sum + values.length, 0);
+  const comboCount = Object.values(state.filters).reduce(
+    (sum, values) => sum + (Array.isArray(values) ? values.length : 0), 0);
+  const text = state.text || {};
+  const q = String(text.q || '').trim();
+  const jurusan = String(text.jurusan || '').trim();
+  const min = String(text.min_quota || '').trim();
+  const max = String(text.max_quota || '').trim();
+  let textCount = 0;
+  if (q) textCount += 1;
+  if (jurusan) textCount += 1;
+  if (min !== '' || max !== '') textCount += 1;
+  return comboCount + textCount;
 }
 
 /* ------------------------------------------------------------------ */
@@ -435,14 +491,19 @@ async function runSearch(reset = true) {
     limit: String(PAGE_SIZE),
     offset: String(offset),
   });
-  [
-    ['jabatan', 'jabatan'],
-    ['lokasi', 'lokasi'],
-    ['jenis', 'jenis_formasi'],
-    ['pendidikan', 'nama_pendidikan'],
-  ].forEach(([key, param]) => {
-    state.filters[key].forEach((value) => params.append(param, value));
+  COMBO_DEFS.forEach((def) => {
+    (state.filters[def.key] || []).forEach((value) => params.append(def.param, value));
   });
+
+  const text = state.text || {};
+  const q = String(text.q || '').trim();
+  if (q) params.set('q', q);
+  const jurusan = String(text.jurusan || '').trim();
+  if (jurusan) params.set('jurusan', jurusan);
+  const minQuota = Number(String(text.min_quota || '').trim());
+  const maxQuota = Number(String(text.max_quota || '').trim());
+  if (minQuota > 0) params.set('min_quota', String(minQuota));
+  if (maxQuota > 0) params.set('max_quota', String(maxQuota));
 
   try {
     const data = await api(params);
@@ -894,8 +955,11 @@ async function loadMetaAndFilters() {
   try {
     const data = await api({ action: 'filters' });
     state.options.jabatan = data.jabatan || [];
+    state.options.instansi = data.instansi || [];
     state.options.lokasi = data.lokasi || [];
+    state.options.provinsi = data.provinsi || [];
     state.options.jenis = data.jenis_formasi || [];
+    state.options.jenjang = data.jenjang || [];
     state.options.pendidikan = data.pendidikan || [];
     combos.forEach((combo) => {
       if (combo.open) renderCombo(combo, combo.input.value.trim());
@@ -919,10 +983,21 @@ function bindEvents() {
   });
 
   $('btnSearch').addEventListener('click', () => runSearch(true));
-  $('btnReset').addEventListener('click', () => {
-    resetCombos();
-    runSearch(true);
-  });
+  $('btnReset').addEventListener('click', () => resetFilters());
+
+  const bindTextFilter = (id, key) => {
+    const element = $(id);
+    if (!element) return;
+    element.addEventListener('input', () => {
+      state.text = state.text || { q: '', jurusan: '', min_quota: '', max_quota: '' };
+      state.text[key] = element.value;
+      scheduleSearch();
+    });
+  };
+  bindTextFilter('filter-q', 'q');
+  bindTextFilter('filter-jurusan', 'jurusan');
+  bindTextFilter('filter-min-quota', 'min_quota');
+  bindTextFilter('filter-max-quota', 'max_quota');
 
   $('resultList').addEventListener('click', (event) => {
     const card = event.target.closest('.result-card');

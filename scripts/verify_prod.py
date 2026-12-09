@@ -44,11 +44,16 @@ def check_api(params):
         if "total" in payload:
             extra = f"total={payload['total']} rows={len(payload.get('results') or [])}"
         elif "jabatan" in payload:
-            extra = "jabatan=%d lokasi=%d jenis=%d pendidikan=%d" % (
-                len(payload.get("jabatan") or []),
-                len(payload.get("lokasi") or []),
-                len(payload.get("jenis_formasi") or []),
-                len(payload.get("pendidikan") or []),
+            extra = (
+                "jabatan=%d instansi=%d lokasi=%d jenis=%d pendidikan=%d jenjang=%d"
+                % (
+                    len(payload.get("jabatan") or []),
+                    len(payload.get("instansi") or []),
+                    len(payload.get("lokasi") or []),
+                    len(payload.get("jenis_formasi") or []),
+                    len(payload.get("pendidikan") or []),
+                    len(payload.get("jenjang") or []),
+                )
             )
         elif "nama_jabatan" in payload:
             extra = f"{payload['nama_jabatan'][:40]} | event={payload.get('nama_event')}"
@@ -103,6 +108,21 @@ check_api(
     {
         "action": "search",
         "jenis_formasi": ["LULUSAN TERBAIK", "PENYANDANG DISABILITAS"],
+        "limit": "1",
+    }
+)
+check_api({"action": "search", "instansi": "Badan Gizi Nasional", "limit": "2"})
+check_api({"action": "search", "provinsi": "31", "limit": "2"})
+check_api({"action": "search", "pendidikan": "S1", "limit": "2"})
+check_api({"action": "search", "jurusan": "KEBIDIKAN", "limit": "2"})
+check_api({"action": "search", "min_quota": "1000", "limit": "2"})
+check_api({"action": "search", "max_quota": "10", "limit": "2"})
+check_api(
+    {
+        "action": "search",
+        "instansi": "Badan Gizi Nasional",
+        "pendidikan": "S1",
+        "min_quota": "5",
         "limit": "1",
     }
 )

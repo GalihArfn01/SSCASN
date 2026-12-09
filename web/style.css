@@ -135,6 +135,25 @@ body {
   white-space: nowrap;
 }
 
+/* ---------- Filter grid & actions ---------- */
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.filter-grid > div { min-width: 0; }
+.filter-span-2 { grid-column: span 2; }
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
 /* ---------- Legacy views (statistik & favorit) ---------- */
 .view.hidden, .modal.hidden { display: none; }
 .view-pad { max-width: 1200px; margin: 0 auto; padding: 128px 16px 40px; }
@@ -186,6 +205,14 @@ body {
 .footer a:hover { color: #e0f2fe; }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-span-2 { grid-column: span 2; }
+}
+@media (max-width: 639px) {
+  .filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .filter-span-2 { grid-column: span 1; }
+}
 @media (max-width: 700px) {
   .topbar-inner { height: auto; padding: 8px 12px; flex-wrap: wrap; }
   .nav { width: 100%; overflow-x: auto; }

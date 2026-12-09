@@ -318,9 +318,32 @@ def majors(cursor: psycopg.Cursor) -> dict:
     }
 
 
+JENJANG_DISPLAY = [
+    ("S3", "S-3 (Doktor)"),
+    ("S2", "S-2 (Magister)"),
+    ("S1", "S-1 (Sarjana)"),
+    ("D4", "D-IV (Sarjana Terapan)"),
+    ("D3", "D-III (Ahli Madya)"),
+    ("PROFESI", "Profesi"),
+    ("SPESIALIS", "Spesialis"),
+    ("SPESIALIS-I", "Spesialis-I"),
+    ("SUBSPESIALIS", "Subspesialis"),
+    ("DOKTER", "Dokter"),
+    ("NERS", "Ners"),
+    ("SMA", "SMA"),
+    ("SMU", "SMU"),
+    ("SMK", "SMK"),
+    ("MADRASAH", "Madrasah"),
+    ("SPP", "SPP"),
+    ("SUPM", "SUPM"),
+]
+JENJANG_MAP = {raw: label for raw, label in JENJANG_DISPLAY}
+JENJANG_RANK = {raw: index for index, (raw, _) in enumerate(JENJANG_DISPLAY)}
+
+
 def filters(cursor: psycopg.Cursor) -> dict:
     """Opsi combobox filter, sama seperti data yang dipakai web SSCASN asli."""
-    result: dict[str, list[str]] = {}
+    result: dict[str, object] = {}
 
     cursor.execute(
         """
@@ -332,6 +355,29 @@ def filters(cursor: psycopg.Cursor) -> dict:
         """
     )
     result["jabatan"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT DISTINCT i.nama AS label
+        FROM institutions i
+        JOIN formations f ON f.institution_id = i.id
+        WHERE i.nama IS NOT NULL AND btrim(i.nama) <> ''
+        ORDER BY label
+        """
+    )
+    result["instansi"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT kode, nama
+        FROM regions
+        WHERE level = 1 AND kode IS NOT NULL AND nama IS NOT NULL
+        ORDER BY nama
+        """
+    )
+    result["provinsi"] = [
+        {"value": row["kode"], "label": row["nama"]} for row in _rows(cursor)
+    ]
 
     cursor.execute(
         """
@@ -352,6 +398,26 @@ def filters(cursor: psycopg.Cursor) -> dict:
         """
     )
     result["jenis_formasi"] = [row["label"] for row in _rows(cursor)]
+
+    cursor.execute(
+        """
+        SELECT DISTINCT education_level AS label
+        FROM formation_educations
+        WHERE education_level IS NOT NULL AND btrim(education_level) <> ''
+        """
+    )
+    jenjang = []
+    for row in _rows(cursor):
+        raw = str(row["label"]).strip()
+        label = JENJANG_MAP.get(raw.upper())
+        if label:
+            jenjang.append(
+                {"value": raw, "label": label, "rank": JENJANG_RANK[raw.upper()]}
+            )
+    jenjang.sort(key=lambda item: item["rank"])
+    result["jenjang"] = [
+        {"value": item["value"], "label": item["label"]} for item in jenjang
+    ]
 
     cursor.execute(
         """
