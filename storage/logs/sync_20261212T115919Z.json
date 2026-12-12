@@ -1,0 +1,90 @@
+{
+  "status": "SUCCESS",
+  "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+  "nama_event": "Seleksi CASN Nasional 2026",
+  "started_at": "2026-12-12T11:59:19Z",
+  "finished_at": "2026-12-12T11:59:42Z",
+  "fetched": 28683,
+  "valid": 28683,
+  "invalid": 0,
+  "duplicates": 0,
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 28683,
+  "partial": false,
+  "dry_run": false,
+  "outputs": [
+    "/home/runner/work/SSCASN/SSCASN/storage/processed/formations_01a1f6d0-b9de-7098-8ffc-ea929f5ad285_20261212T115919Z.json.gz",
+    "/home/runner/work/SSCASN/SSCASN/storage/processed/manifest_nasional.json"
+  ],
+  "error": null,
+  "stats": {
+    "jenis_formasi": {
+      "UMUM": 27078,
+      "PUTRA/PUTRI PAPUA": 687,
+      "PENYANDANG DISABILITAS": 632,
+      "LULUSAN TERBAIK": 286
+    },
+    "jenis_instansi": {
+      "PUSAT": 28683
+    },
+    "pendidikan": {
+      "S1": 9334,
+      "S2": 8660,
+      "PROFESI": 6924,
+      "D3": 4570,
+      "D4": 3060,
+      "S3": 1843,
+      "SMA": 1517,
+      "SMK": 1488,
+      "SUBSPESIALIS": 1
+    },
+    "region_status": {
+      "KABUPATEN_KOTA": 13425,
+      "TIDAK_DISEBUTKAN": 9774,
+      "PROVINSI": 5484
+    },
+    "provinsi": {
+      "NULL": 9774,
+      "Jawa Barat": 1896,
+      "Jawa Timur": 1746,
+      "Jawa Tengah": 1073,
+      "Nusa Tenggara Timur": 898,
+      "Sulawesi Selatan": 890,
+      "Sumatera Utara": 876,
+      "Maluku": 790,
+      "Lampung": 680,
+      "Papua": 630,
+      "Sumatera Barat": 575,
+      "Sumatera Selatan": 541,
+      "Sulawesi Utara": 540,
+      "Daerah Istimewa Yogyakarta": 507,
+      "Sulawesi Tenggara": 494,
+      "Kalimantan Barat": 474,
+      "Nusa Tenggara Barat": 411,
+      "Banten": 404,
+      "Riau": 393,
+      "Aceh": 370,
+      "Jambi": 358,
+      "Sulawesi Tengah": 355,
+      "Bali": 354,
+      "Bengkulu": 343,
+      "Papua Barat Daya": 328,
+      "Papua Pegunungan": 324,
+      "Kalimantan Timur": 294,
+      "Kalimantan Selatan": 288,
+      "Maluku Utara": 262,
+      "Kalimantan Tengah": 256,
+      "Papua Barat": 243,
+      "Papua Tengah": 238,
+      "Gorontalo": 237,
+      "Sulawesi Barat": 175,
+      "Kalimantan Utara": 168,
+      "Papua Selatan": 153,
+      "Kepulauan Riau": 150,
+      "Kepulauan Bangka Belitung": 140,
+      "Daerah Khusus Ibukota Jakarta": 55
+    },
+    "total_quota": 142954
+  }
+}
